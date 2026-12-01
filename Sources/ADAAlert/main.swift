@@ -139,6 +139,8 @@ final class AlertAppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate,
 switch AlertCommandLine.parse(Array(CommandLine.arguments.dropFirst())) {
 case .success(.check):
     print("ada-alert native helper ok")
+case .success(.checkCall):
+    exit(CallDetection.isActive() ? 0 : 1)
 case .success(.help):
     print(AlertCommandLine.usage)
 case .success(.show(let url)):

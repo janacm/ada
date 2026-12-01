@@ -139,6 +139,7 @@ public enum MenuModel {
         switch entry.outcome {
         case .paused: title += " (while paused)"
         case .muted: title += " (muted)"
+        case .call: title += " (during a call)"
         case .held: title += " (while snoozed)"
         case .shown: if entry.snoozed { title += " (snoozed)" }
         }
@@ -149,6 +150,7 @@ public enum MenuModel {
         switch entry.outcome {
         case .paused: return "pause.circle"
         case .muted: return "bell.slash"
+        case .call: return "video.slash"
         case .held: return "alarm"
         case .shown: return entry.failed ? "xmark.circle" : "checkmark.circle"
         }

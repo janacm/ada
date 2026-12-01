@@ -3,6 +3,7 @@ import Foundation
 public enum AlertCommand: Equatable {
     case show(URL)
     case check
+    case checkCall
     case help
 }
 
@@ -19,6 +20,7 @@ public enum AlertCommandLine {
     Usage:
       ada-alert <alert-url>
       ada-alert --check
+      ada-alert --check-call
 
     <alert-url> is the file:// URL built by ada-show-alert.sh.
     """
@@ -31,6 +33,8 @@ public enum AlertCommandLine {
         switch first {
         case "-h", "--help", "help":
             return .success(.help)
+        case "--check-call" where arguments.count == 1:
+            return .success(.checkCall)
         case "--check":
             return .success(.check)
         default:

@@ -33,6 +33,7 @@
 #                       only the snoozed alert. See lib/ada-mute.sh.
 #   ADA_PAUSE_FILE      see lib/ada-pause.sh; a pause holds every alert back,
 #                       for one summary alert when it ends
+#   ADA_SKIP_DURING_CALLS 0 allows pop-ups during detected calls (default 1)
 #   ADA_IGNORE_PAUSE    1 for an alert the user asked for (the test alerts)
 #   ADA_PAUSE_BUTTON    0 hides "Pause all alerts" (an existing pause still applies)
 #   ADA_SUMMARY_AUTO_CLOSE  seconds the summary stays up    (default 600)
@@ -144,9 +145,9 @@ if [[ -n "$alert_source" && "${ADA_IGNORE_PAUSE:-}" != 1 && -f "$selfdir/ada-sou
 fi
 
 # Every alert decided here gets a line in the history (lib/ada-history.sh) that
-# the menu bar's Recent Alerts reads: shown, paused, muted or held. A missing
-# ada-history.sh means no history, never a missing alert; it also means a pause
-# has no record to keep, so the alert shows.
+# the menu bar's Recent Alerts reads: shown, paused, muted, held or skipped
+# during a call. Without ada-history.sh, a pause has no record to keep, so
+# the alert can still show.
 if [[ -f "$selfdir/ada-history.sh" ]]; then
   # shellcheck source=lib/ada-history.sh
   . "$selfdir/ada-history.sh"
@@ -323,6 +324,15 @@ if [[ -z "$native_alert" ]]; then
   echo "ada-show-alert: native helper ada-alert was not found or executable." >&2
   echo "  Build it with: swift build -c release --product ada-alert" >&2
   exit 1
+fi
+
+# Check before touching window PIDs, starting the snooze daemon or claiming a
+# pause summary. A summary blocked here can be retried by the next alert.
+# Old helpers and unavailable Core Audio data return nonzero and let alerts show.
+if [[ "${ADA_SKIP_DURING_CALLS:-1}" != 0 && "${ADA_IGNORE_PAUSE:-}" != 1 ]] \
+   && "$native_alert" --check-call </dev/null >/dev/null 2>&1; then
+  [[ -n "$pause_flush" ]] || __ada_record call
+  exit 0
 fi
 
 # One window per slot: a new alert closes the previous alert, and a summary

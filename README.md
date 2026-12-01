@@ -206,6 +206,7 @@ All settings are environment variables. Set them before `ada.sh` is sourced
 | `ADA_FOCUS_APP_NAME` | _(empty)_ | Optional display name shown in the click hint. The Paseo watcher defaults this to `Paseo`. |
 | `ADA_CLICK_URL` | _(empty)_ | URL to `open` when you click the alert, instead of just activating `ADA_FOCUS_APP`. Takes precedence over the bundle id and is preserved across a snooze. The [Claude Code hook](#claude-code-and-codex) sets it to `claude://resume?session=<id>` so a click opens that turn's conversation in the Claude macOS app, and the [Paseo watcher](#paseo) to `paseo://h/<server id>/agent/<agent id>`. Requires `python3` (the click daemon). |
 | `ADA_SKIP_OWN_TERMINAL` | `1` | When `1`, suppress the alert if the terminal that ran the command is the frontmost app when it finishes. Set to `0` to always alert. |
+| `ADA_SKIP_DURING_CALLS` | `1` | Set to `0` in the alert environment to allow pop-ups during [detected calls](#video-calls). |
 | `ADA_SKIP_WHEN_ACTIVE` | _(empty)_ | Space-separated apps to also stay silent for when they're frontmost. Each entry matches a frontmost app's bundle id exactly, or its name as a substring. |
 | `ADA_CLAUDE_THRESHOLD` | `45` | Minimum Claude Code / Codex *turn* duration, in seconds, to trigger an alert. Only used by the [Claude/Codex hook integration](#claude-code-and-codex). |
 | `ADA_CLAUDE_STALE_MAX` | `21600` | Max age, in seconds, of a fallback start stamp when a Codex `Stop` payload does not match the original `UserPromptSubmit` session id. |
@@ -745,13 +746,27 @@ folder. If the Paseo watcher runs from a staged copy (`~/.local/share/ada`),
 re-run `ada-paseo-watch.sh install` after updating ada so its alerts are held
 for the summary as well.
 
+## Video calls
+
+On macOS 14.2 or later, ADA checks for an active microphone stream from Zoom,
+Chrome, Safari, Firefox, Edge or Brave before showing a pop-up. This can catch
+Google Meet in a background browser tab. The same signal can come from other
+sites using the microphone, including meeting previews. Calls where the app
+releases the microphone, including some muted or listen-only calls, can still
+show pop-ups.
+
+Skipped alerts appear in **Recent Alerts** as “during a call.” New alerts can
+pop up once the microphone is released. Manual test alerts still show.
+To turn off detection, set `ADA_SKIP_DURING_CALLS=0` in the alerting
+integration's environment. For the Paseo watcher, set it in `paseo-watch.env`.
+
 ## Alert history
 
 ada keeps the last 50 alerts it decided on (`ADA_HISTORY_MAX`), including the
-ones a pause, a mute or a snoozed conversation kept off your screen, so you can
-find what finished while you were away. The menu bar's **Recent Alerts** shows
-them. Each line records when, what (the command or prompt), how long it ran,
-its exit code, the repo, where clicking the alert would have taken you, the
+ones a pause, a mute, a snoozed conversation or a call kept off your screen.
+The menu bar's **Recent Alerts** shows what finished while you were away.
+Each line records when, what (the command or prompt), how long it ran, its
+exit code, the repo, where clicking the alert would have taken you, the
 directory it came from, and its [source](#choosing-which-agents-and-projects-alert):
 
 ```sh

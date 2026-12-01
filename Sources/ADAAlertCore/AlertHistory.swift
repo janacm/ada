@@ -28,7 +28,7 @@ public struct HistoryEntry: Equatable {
     public enum Outcome: String {
         /// `held`: dropped because a snooze on that conversation was holding
         /// its alerts (the snooze hold in lib/ada-mute.sh).
-        case shown, paused, muted, held
+        case shown, paused, muted, held, call
     }
 
     public let date: Date
