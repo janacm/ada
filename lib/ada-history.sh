@@ -3,13 +3,13 @@
 # ada-history — the alerts ada raised, oldest first
 # -------------------------------------------------------------
 # ada-show-alert.sh appends one line for every alert it decides on: shown, or
-# kept quiet for a pause, a mute, a conversation snooze or a detected call. The
-# menu bar's Recent Alerts reads it, so a missed alert is still one click away.
+# kept quiet for a pause, a mute, a conversation snooze, a call or dictation.
+# The menu bar's Recent Alerts reads it, so a missed alert is one click away.
 #
 # Format v1: one line per alert, tab-separated, the version first so a reader
 # can skip lines it doesn't know and ignore columns added after the last one:
 #   1  epoch  outcome  snoozed  key  kind  label  duration  code  repo  focus_app  focus_app_name  click_url  dir  source
-# outcome is shown, paused, muted, held (conversation snooze) or call.
+# outcome is shown, paused, muted, held (conversation snooze), call or dictation.
 # snoozed is 1 for a snooze relaunch; dir is where the alert
 # came from (ADA_REPO_DIR, else the launcher's cwd); source is the integration
 # that raised it (ADA_SOURCE, see lib/ada-sources.sh; empty for a test alert).

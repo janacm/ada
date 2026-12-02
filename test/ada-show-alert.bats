@@ -35,7 +35,7 @@ dismiss_daemon() {
 }
 
 @test "an active call keeps the alert in history and out of the window" {
-  STUB_ADA_CALL_STATUS=0 run "$LAUNCHER" "build during call" "1s" 0
+  STUB_ADA_MICROPHONE_ACTIVITY=call run "$LAUNCHER" "build during call" "1s" 0
   assert_success
   refute_file_appears "$ADA_PROBE_OUT"
   assert_equal "$(cut -f3,7 "$TMPDIR/ada-history.tsv")" $'call\tbuild during call'
@@ -46,21 +46,33 @@ dismiss_daemon() {
   assert_file_contains "$ADA_PROBE_OUT" "cmd=build%20after%20call"
 }
 
+@test "dictation keeps the alert in history and out of the window" {
+  STUB_ADA_MICROPHONE_ACTIVITY=dictation run "$LAUNCHER" "build during dictation" "1s" 0
+  assert_success
+  refute_file_appears "$ADA_PROBE_OUT"
+  assert_equal "$(cut -f3,7 "$TMPDIR/ada-history.tsv")" $'dictation\tbuild during dictation'
+
+  run "$LAUNCHER" "build after dictation" "1s" 0
+  assert_success
+  wait_for_file "$ADA_PROBE_OUT"
+  assert_file_contains "$ADA_PROBE_OUT" "cmd=build%20after%20dictation"
+}
+
 @test "call detection can be disabled in the alert environment" {
-  STUB_ADA_CALL_STATUS=0 ADA_SKIP_DURING_CALLS=0 run "$LAUNCHER" "build" "1s" 0
+  STUB_ADA_MICROPHONE_ACTIVITY=call ADA_SKIP_DURING_CALLS=0 run "$LAUNCHER" "build" "1s" 0
   assert_success
   wait_for_file "$ADA_PROBE_OUT"
 }
 
 @test "manual test alerts show during a call" {
-  STUB_ADA_CALL_STATUS=0 ADA_IGNORE_PAUSE=1 run "$LAUNCHER" "test popup" "1s" 0
+  STUB_ADA_MICROPHONE_ACTIVITY=call ADA_IGNORE_PAUSE=1 run "$LAUNCHER" "test popup" "1s" 0
   assert_success
   wait_for_file "$ADA_PROBE_OUT"
 }
 
 @test "a call leaves a pause summary available for the next attempt" {
   held_record "paused build" 1s 0
-  STUB_ADA_CALL_STATUS=0 ADA_PAUSE_FLUSH=ended run "$LAUNCHER" '' '' 0
+  STUB_ADA_MICROPHONE_ACTIVITY=call ADA_PAUSE_FLUSH=ended run "$LAUNCHER" '' '' 0
   assert_success
   refute_file_appears "$ADA_PROBE_OUT"
   assert_equal "$(held_count)" 1

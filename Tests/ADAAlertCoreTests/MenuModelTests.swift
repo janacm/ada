@@ -79,6 +79,7 @@ import Testing
             entry("broke", code: "2", ago: 300),
             entry("while away", outcome: "paused", ago: 200),
             entry("quiet", outcome: "muted", ago: 100),
+            entry("build during dictation", outcome: "dictation", ago: 65),
             entry("build during call", outcome: "call", ago: 70),
             entry("held back", outcome: "held", ago: 75),
             entry("again", ago: 50, snoozed: "1"),
@@ -106,6 +107,10 @@ import Testing
             #expect(title.hasSuffix("(during a call)"))
             #expect(symbol == "video.slash")
         } else { Issue.record("build during call") }
+        if case let .action(title, _, symbol)? = find("build during dictation") {
+            #expect(title.hasSuffix("(during dictation)"))
+            #expect(symbol == "mic.slash")
+        } else { Issue.record("build during dictation") }
         if case let .action(title, _, _)? = find("again") { #expect(title.hasSuffix("(snoozed)")) } else { Issue.record("again") }
         // Nowhere to go: shown, but not choosable.
         if case .info? = find("no target") {} else { Issue.record("no target should be info") }
