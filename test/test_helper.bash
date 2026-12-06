@@ -57,7 +57,7 @@ setup_common() {
   # source, and no Claude Code entrypoint, which the Claude hook maps to a
   # source. A suite run from `claude -p` would otherwise inherit sdk-cli,
   # which is switched off by default.
-  unset ADA_SOURCE ADA_SOURCES_FILE CLAUDE_CODE_ENTRYPOINT
+  unset ADA_SOURCE ADA_SOURCES_FILE CLAUDE_CODE_ENTRYPOINT ADA_SKIP_DURING_CALLS STUB_ADA_MICROPHONE_ACTIVITY
   unset ADA_PAUSE_FILE ADA_IGNORE_PAUSE ADA_HISTORY_FILE ADA_HISTORY_MAX \
         ADA_PAUSE_FLUSH ADA_PAUSE_BUTTON ADA_PAUSE_CLI ADA_SUMMARY_AUTO_CLOSE \
         ADA_SUMMARY_TARGETS ADA_MUTED_KEYS

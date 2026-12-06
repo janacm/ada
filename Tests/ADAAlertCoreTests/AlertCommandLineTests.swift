@@ -12,6 +12,10 @@ import Testing
         #expect(try parsed(["--check"]) == .check)
     }
 
+    @Test func parsesMicrophoneProbeCommand() throws {
+        #expect(try parsed(["--check-microphone"]) == .checkMicrophone)
+    }
+
     @Test(arguments: ["--help", "-h", "help"])
     func parsesHelpSpellings(_ flag: String) throws {
         #expect(try parsed([flag]) == .help)
@@ -38,9 +42,10 @@ import Testing
         #expect(failureMessage(["file:///tmp/a.html", "file:///tmp/b.html"]) == AlertCommandLine.usage)
     }
 
-    @Test func usageNamesBothModes() {
+    @Test func usageNamesTheAlertAndProbeCommands() {
         #expect(AlertCommandLine.usage.contains("ada-alert <alert-url>"))
         #expect(AlertCommandLine.usage.contains("ada-alert --check"))
+        #expect(AlertCommandLine.usage.contains("ada-alert --check-microphone"))
     }
 
     // The page's window.close() must reach the native side, or the alert's own

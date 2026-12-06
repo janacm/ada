@@ -197,6 +197,15 @@ removed.
   owns frontmost-app suppression and duration formatting for callers that are not
   the zsh hook. A new integration must source or exec it rather than adding
   another copy of that logic.
+- The launcher must skip automatic pop-ups when Core Audio reports an active
+  microphone stream from Zoom, a supported browser or Wispr Flow on macOS 14.2
+  and later. The check uses process metadata only, so it can match background
+  apps but cannot identify browser tabs or microphone-free calls. When detection
+  is unavailable or `ADA_SKIP_DURING_CALLS=0`, alerts follow the usual rules.
+- Alerts skipped during a detected call or dictation must be recorded in Recent
+  Alerts with the corresponding reason.
+  Test alerts bypass microphone detection. A pause summary blocked by this check
+  must leave its records available for a later attempt.
 - The alert must show the command or prompt label, formatted duration, exit
   status, auto-close countdown, and git repository badge when a repository can
   be resolved.

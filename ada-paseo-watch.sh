@@ -51,6 +51,7 @@
 #   ADA_PASEO_SKIP_WHEN_ACTIVE app(s) to stay silent for when frontmost —
 #                              i.e. you're already in Paseo watching
 #                              (default "sh.paseo.desktop"; set "" to disable)
+#   ADA_SKIP_DURING_CALLS     0 allows pop-ups during detected calls and dictation (shared)
 #   ADA_SKIP_WHEN_ACTIVE       extra frontmost apps to stay silent for (shared)
 #   ADA_PASEO_ENV              optional env file sourced at startup
 #                              (default: paseo-watch.env in the install dir) —

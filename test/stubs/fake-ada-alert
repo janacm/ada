@@ -2,6 +2,11 @@
 # Test double for the native ada-alert helper. Records the file:// URL it was
 # launched with (its first arg) so tests can assert on the query string. The
 # real helper opens a window; here we just write the URL and exit.
+if [[ "${1:-}" == --check-microphone ]]; then
+  [[ -n "${STUB_ADA_MICROPHONE_ACTIVITY:-}" ]] || exit 1
+  printf '%s\n' "$STUB_ADA_MICROPHONE_ACTIVITY"
+  exit 0
+fi
 [ -n "${ADA_PROBE_OUT:-}" ] && printf '%s\n' "${1:-}" > "$ADA_PROBE_OUT"
 # Also surface the inherited click target so the hook's ADA_CLICK_URL gate can be
 # asserted without spawning the loopback daemon (the var is in our environment

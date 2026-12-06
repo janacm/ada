@@ -33,6 +33,7 @@
 #                       only the snoozed alert. See lib/ada-mute.sh.
 #   ADA_PAUSE_FILE      see lib/ada-pause.sh; a pause holds every alert back,
 #                       for one summary alert when it ends
+#   ADA_SKIP_DURING_CALLS 0 allows pop-ups during detected calls and dictation (default 1)
 #   ADA_IGNORE_PAUSE    1 for an alert the user asked for (the test alerts)
 #   ADA_PAUSE_BUTTON    0 hides "Pause all alerts" (an existing pause still applies)
 #   ADA_SUMMARY_AUTO_CLOSE  seconds the summary stays up    (default 600)
@@ -116,7 +117,12 @@ unset ADA_PAUSE_FLUSH
 # A summary belongs to no session. The pause timer inherits the environment of
 # the alert whose Pause was pressed, ADA_SESSION_KEY included, and that session
 # being muted or snooze-held must not cost the whole summary.
-[[ -n "$pause_flush" ]] && session_key=""
+if [[ -n "$pause_flush" ]]; then
+  session_key=""
+  # A timer or a retry can inherit the test alert's bypass. The summary
+  # is automatic and must still respect microphone detection.
+  unset ADA_IGNORE_PAUSE
+fi
 
 # The source switches (lib/ada-sources.sh): which integrations and projects may
 # raise an alert at all. A switched-off alert is dropped first, before the
@@ -144,9 +150,9 @@ if [[ -n "$alert_source" && "${ADA_IGNORE_PAUSE:-}" != 1 && -f "$selfdir/ada-sou
 fi
 
 # Every alert decided here gets a line in the history (lib/ada-history.sh) that
-# the menu bar's Recent Alerts reads: shown, paused, muted or held. A missing
-# ada-history.sh means no history, never a missing alert; it also means a pause
-# has no record to keep, so the alert shows.
+# the menu bar's Recent Alerts reads: shown, paused, muted, held or skipped
+# during a call or dictation. Without ada-history.sh, a pause has no record to
+# keep, so the alert can still show.
 if [[ -f "$selfdir/ada-history.sh" ]]; then
   # shellcheck source=lib/ada-history.sh
   . "$selfdir/ada-history.sh"
@@ -325,6 +331,19 @@ if [[ -z "$native_alert" ]]; then
   exit 1
 fi
 
+# Check before touching window PIDs, starting the snooze daemon or claiming a
+# pause summary. A summary blocked here can be retried by the next alert.
+# Old helpers and unavailable Core Audio data return nonzero and let alerts show.
+if [[ "${ADA_SKIP_DURING_CALLS:-1}" != 0 && "${ADA_IGNORE_PAUSE:-}" != 1 ]] \
+   && microphone_activity=$("$native_alert" --check-microphone </dev/null 2>/dev/null); then
+  case "$microphone_activity" in
+    call|dictation)
+      [[ -n "$pause_flush" ]] || __ada_record "$microphone_activity"
+      exit 0
+      ;;
+  esac
+fi
+
 # One window per slot: a new alert closes the previous alert, and a summary
 # closes an older summary, but the two never close each other, so a summary
 # is not lost to the next alert that arrives.
@@ -363,7 +382,7 @@ if [[ -n "$pause_flush" ]]; then
   focus_app=""; focus_app_name=""; click_url=""
   mute_file=""; hold_file=""; snooze_minutes=""
   unset ADA_SNOOZED ADA_SESSION_KEY ADA_SESSION_KIND ADA_CLICK_URL ADA_SNOOZE_SCOPE \
-        ADA_IGNORE_PAUSE ADA_MUTE_FILE ADA_SNOOZE_HOLD_FILE ADA_PAUSE_CLI ADA_SUMMARY_TARGETS \
+        ADA_MUTE_FILE ADA_SNOOZE_HOLD_FILE ADA_PAUSE_CLI ADA_SUMMARY_TARGETS \
         ADA_SOURCE
   export ADA_REPO=""
   pid_file=${ADA_SUMMARY_PID_FILE:-${TMPDIR:-/tmp}/ada-alert-summary.pid}
