@@ -117,7 +117,12 @@ unset ADA_PAUSE_FLUSH
 # A summary belongs to no session. The pause timer inherits the environment of
 # the alert whose Pause was pressed, ADA_SESSION_KEY included, and that session
 # being muted or snooze-held must not cost the whole summary.
-[[ -n "$pause_flush" ]] && session_key=""
+if [[ -n "$pause_flush" ]]; then
+  session_key=""
+  # A timer or a retry can inherit the test alert's bypass. The summary
+  # is automatic and must still respect microphone detection.
+  unset ADA_IGNORE_PAUSE
+fi
 
 # The source switches (lib/ada-sources.sh): which integrations and projects may
 # raise an alert at all. A switched-off alert is dropped first, before the
@@ -377,7 +382,7 @@ if [[ -n "$pause_flush" ]]; then
   focus_app=""; focus_app_name=""; click_url=""
   mute_file=""; hold_file=""; snooze_minutes=""
   unset ADA_SNOOZED ADA_SESSION_KEY ADA_SESSION_KIND ADA_CLICK_URL ADA_SNOOZE_SCOPE \
-        ADA_IGNORE_PAUSE ADA_MUTE_FILE ADA_SNOOZE_HOLD_FILE ADA_PAUSE_CLI ADA_SUMMARY_TARGETS \
+        ADA_MUTE_FILE ADA_SNOOZE_HOLD_FILE ADA_PAUSE_CLI ADA_SUMMARY_TARGETS \
         ADA_SOURCE
   export ADA_REPO=""
   pid_file=${ADA_SUMMARY_PID_FILE:-${TMPDIR:-/tmp}/ada-alert-summary.pid}

@@ -70,9 +70,9 @@ dismiss_daemon() {
   wait_for_file "$ADA_PROBE_OUT"
 }
 
-@test "a call leaves a pause summary available for the next attempt" {
+@test "a call defers a pause summary even when it inherits the test alert bypass" {
   held_record "paused build" 1s 0
-  STUB_ADA_MICROPHONE_ACTIVITY=call ADA_PAUSE_FLUSH=ended run "$LAUNCHER" '' '' 0
+  STUB_ADA_MICROPHONE_ACTIVITY=call ADA_IGNORE_PAUSE=1 ADA_PAUSE_FLUSH=ended run "$LAUNCHER" '' '' 0
   assert_success
   refute_file_appears "$ADA_PROBE_OUT"
   assert_equal "$(held_count)" 1
